@@ -12,25 +12,23 @@ AgenticVMM is a hardware-accelerated memory management layer for autonomous LLM 
 
 ## 🎬 Project Demo & Presentation
 
-
 [![AgenticVMM Demo](https://img.youtube.com/vi/JSr-Zq3bAKY/maxresdefault.jpg)](https://youtu.be/JSr-Zq3bAKY)
-
 
 ---
 
 ## 🚀 The Problem: $O(n)$ Reprefill Bottleneck
-Traditional autonomous agents face a critical bottleneck when exploring alternative pathways (e.g., testing multiple hypotheses in software debugging or penetration testing). Whenever a path fails, the agent must reprefill the entire context window from scratch. 
+Traditional autonomous agents face a critical bottleneck when exploring alternative pathways (e.g., testing multiple hypotheses in software debugging or penetration testing). Whenever a path fails, the agent must reprefill the entire context window from scratch.
 
 As the context grows, this linear $O(n)$ operation freezes the system and rapidly exhausts the VRAM of constrained edge devices.
 
 ## 💡 The Solution: Hardware-Level Branching
-AgenticVMM bypasses string-level copying entirely. Instead, it utilizes a defensive Python wrapper to interact directly with the `llama.cpp` C-API, physically cloning the KV-Cache pointers in VRAM. 
+AgenticVMM bypasses string-level copying entirely. Instead, it utilizes a defensive Python wrapper to interact directly with the `llama.cpp` C-API, physically cloning the KV-Cache pointers in VRAM.
 
 ### Key Features
-*   **O(1) KV-Cache Forking:** Branching latency is reduced from seconds to **0.09ms**.
-*   **Zero VRAM Delta:** New branches share the root prefix pointer, meaning spawning alternative reasoning paths costs **~0 MiB** of additional VRAM.
-*   **True LRU Memory Management:** A custom Least Recently Used (LRU) algorithm automatically evicts failed branches (e.g., `403 Forbidden` routes) while "pinning" successful steps to prevent OOM (Out of Memory) crashes on 6GB/8GB GPUs.
-*   **Segfault Protection:** The wrapper verifies memory boundaries before hitting the C layer, ensuring robust uptime.
+* **O(1) KV-Cache Forking:** Branching latency is reduced from seconds to **0.09ms**.
+* **Zero VRAM Delta:** New branches share the root prefix pointer, meaning spawning alternative reasoning paths costs **~0 MiB** of additional VRAM.
+* **True LRU Memory Management:** A custom Least Recently Used (LRU) algorithm automatically evicts failed branches (e.g., `403 Forbidden` routes) while "pinning" successful steps to prevent OOM (Out of Memory) crashes on 6GB/8GB GPUs.
+* **Segfault Protection:** The wrapper verifies memory boundaries before hitting the C layer, ensuring robust uptime.
 
 ---
 
@@ -40,7 +38,6 @@ Below is the latency curve comparison between the Traditional (String Copy) meth
 
 ![Benchmark Results](docs/benchmark_screenshot.png)
 
-
 | Metric | Traditional (LangChain) | AgenticVMM | Improvement |
 | :--- | :--- | :--- | :--- |
 | **Average Branch Latency** | `588.0 ms` | `0.34 ms` | **~1700x Faster** |
@@ -49,15 +46,13 @@ Below is the latency curve comparison between the Traditional (String Copy) meth
 ---
 
 ## 🛡️ Use Case: Autonomous Penetration Testing
-To stress-test the architecture, AgenticVMM was deployed in a simulated cyber-security environment where the agent attempts to breach a target IP (10.10.10.5).
+To stress-test the architecture, AgenticVMM was deployed in a simulated cyber-security environment where the agent attempts to breach a target IP (`10.10.10.5`).
 
 1. **Branch 1 (SSH Brute Force):** `Connection refused`. AgenticVMM rolls back in `0.014ms`.
 2. **Branch 2 (SQL Injection):** `WAF blocked (403)`. AgenticVMM rolls back in `0.013ms`.
 3. **Branch 3 (Apache CGI-Bin RCE):** `Root access achieved`. AgenticVMM successfully **pins** this state to memory, preventing eviction.
 
-
 ![Terminal Output](docs/terminal_output.gif)
-
 
 ---
 
@@ -65,14 +60,15 @@ To stress-test the architecture, AgenticVMM was deployed in a simulated cyber-se
 
 ### 1. Clone & Setup Environment
 ```bash
-git clone [https://github.com/YOUR_USERNAME/AgenticVMM.git](https://github.com/YOUR_USERNAME/AgenticVMM.git)
+git clone https://github.com/meowmet/AgenticVMM.git
 cd AgenticVMM
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 ```
-### 2. Run the BenchmarkTo observe the $O(1)$ branching speed live on your local machine:
-```bash 
+
+### 2. Run the Benchmark
+To observe the $O(1)$ branching speed live on your local machine:
+```bash
 python3 demos/benchmark_baseline.py
 ```
-
