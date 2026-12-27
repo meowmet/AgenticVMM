@@ -43,6 +43,12 @@ Below is the latency curve comparison between the Traditional (String Copy) meth
 | **Average Branch Latency** | `588.0 ms` | `0.34 ms` | **~1700x Faster** |
 | **VRAM Consumption** | Linear $O(n)$ Growth | Zero Delta $O(1)$ | **Infinite Scaling** |
 
+> **Reproducibility.** These figures come from a local run on a 6 GB-VRAM
+> edge GPU and require a GGUF model plus the compiled `llama-cpp-python`
+> bindings (see *Installation*). They are **not** produced by the CI suite,
+> which runs on CPU-only runners without a model. To regenerate them, run
+> `python3 demos/benchmark_baseline.py` on CUDA hardware.
+
 ---
 
 ## 🛡️ Use Case: Autonomous Penetration Testing
@@ -72,3 +78,30 @@ To observe the $O(1)$ branching speed live on your local machine:
 ```bash
 python3 demos/benchmark_baseline.py
 ```
+
+---
+
+## 🧪 Testing
+
+The core branching engine — the logical branch tree, KV-sequence-id
+allocation/eviction bookkeeping, and VRAM telemetry aggregation — is pure
+Python and is covered by a unit-test suite that runs **without a model or
+GPU**:
+
+```bash
+pip install pytest
+pytest -ra
+```
+
+Current status on a CPU-only machine (no `llama-cpp-python` installed):
+
+```
+23 passed, 2 skipped
+```
+
+The two skipped modules (`tests/test_kv_ops.py`, `tests/test_branch_manager.py`)
+exercise the defensive wrappers around the `llama.cpp` C-API. They import the
+compiled bindings at module load, so they self-skip when `llama-cpp-python` is
+absent and run (still without a GGUF model, via a monkeypatched C layer) once
+it is installed. CI runs the same suite on Python 3.10–3.12
+(`.github/workflows/ci.yml`).

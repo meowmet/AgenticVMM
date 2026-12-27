@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/user/AgenticVMM
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.15.1
+collected 23 items / 2 skipped
+
+tests/test_branch_node.py .......                                        [ 30%]
+tests/test_branch_tree.py ...........                                    [ 78%]
+tests/test_vram_monitor.py .....                                         [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_branch_manager.py:19: llama-cpp-python not installed
+SKIPPED [1] tests/test_kv_ops.py:20: llama-cpp-python not installed
+======================== 23 passed, 2 skipped in 0.04s =========================

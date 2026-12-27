@@ -36,5 +36,10 @@ where = ["src"]
 include = ["agentic_vmm*"]
 
 [project.urls]
-"Homepage" = "https://github.com/yourusername/agentic-vmm"
-"Bug Tracker" = "https://github.com/yourusername/agentic-vmm/issues"
+"Homepage" = "https://github.com/meowmet/AgenticVMM"
+"Bug Tracker" = "https://github.com/meowmet/AgenticVMM/issues"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
